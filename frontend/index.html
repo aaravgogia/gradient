@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asclepio | AI Triage System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-brand"> Asclepio</div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#pathway">Architecture</a></li>
+      <li>
+        <a href="#" class="nav-btn launch-modal-btn">Start Diagnosis</a>
+      </li>
+      <li><a href="#locate">Locate Doctors</a></li>
+
+    </ul>
+  </nav>
+
+  <section id="home" class="hero-modern">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-indigo"></div>
+
+    <div class="glass-hero-card">
+      <div class="trust-badge">
+        <span class="pulse-dot"></span> Powered by Groq LPU & Llama-3
+      </div>
+
+      <h1>
+        Expert Triage.<br /><span class="text-gradient">Zero Wait Time.</span>
+      </h1>
+
+      <p>
+        Understand your symptoms in seconds with our clinical-grade AI. Safe,
+        private, and built on robust medical guardrails.
+      </p>
+
+      <div class="hero-action">
+        <a href="#" class="btn-glow launch-modal-btn">Start Diagnosis ➔</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="bento-section">
+    <div class="orb orb-purple"></div>
+
+    <div class="bento-header">
+      <h2>Enterprise-Grade Clinical Standards</h2>
+      <p>
+        Built with multiple layers of redundancy to ensure accuracy, privacy,
+        and patient safety.
+      </p>
+    </div>
+
+    <div class="bento-grid-even">
+      <div class="bento-card-clean">
+        <div class="bento-icon-wrapper">
+          <div class="bento-icon">⚡</div>
+        </div>
+        <div class="bento-content">
+          <h3>Instant Dual-Engine Triage</h3>
+          <p>
+            Utilizing a Scikit-Learn Naive Bayes mathematical model overseen
+            by a Groq Llama-3 Chief Medical Officer for blazing-fast,
+            deterministic logic.
+          </p>
+        </div>
+      </div>
+
+      <div class="bento-card-clean">
+        <div class="bento-icon-wrapper">
+          <div class="bento-icon">🔒</div>
+        </div>
+        <div class="bento-content">
+          <h3>100% Session Privacy</h3>
+          <p>
+            Your medical data never hits a database. Our isolated environment
+            clears your exact session memory the second you close the tab.
+          </p>
+        </div>
+      </div>
+
+      <div class="bento-card-clean">
+        <div class="bento-icon-wrapper">
+          <div class="bento-icon">📄</div>
+        </div>
+        <div class="bento-content">
+          <h3>Actionable Exports</h3>
+          <p>
+            Instantly generate professional, formatted PDF clinical reports to
+            hand directly to your attending physician.
+          </p>
+        </div>
+      </div>
+
+      <div class="bento-card-clean">
+        <div class="bento-icon-wrapper">
+          <div class="bento-icon">🛡️</div>
+        </div>
+        <div class="bento-content">
+          <h3>Medical Guardrails</h3>
+          <p>
+            Hardcoded to prioritize patient safety, automatically escalating
+            critical symptoms to a RED emergency state.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="triage-modal" class="modal-overlay hidden">
+    <div class="app-container">
+      <button id="close-modal" class="close-btn">&times;</button>
+
+      <aside class="sidebar">
+        <div class="brand">
+          <h2>🩺 Asclepio</h2>
+          <p>Live Assessment</p>
+        </div>
+        <div class="patient-card">
+          <h3>Patient Profile</h3>
+          <div class="profile-details">
+            <p><strong>Age:</strong> <span id="ui-age">Pending</span></p>
+            <p><strong>Sex:</strong> <span id="ui-sex">Pending</span></p>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="btn-restart" class="btn secondary-btn">
+            🔄 Reset Assessment
+          </button>
+        </div>
+      </aside>
+
+      <main class="chat-container">
+        <div class="chat-header" style="display: flex; align-items: center; gap: 15px;">
+          <button id="btn-mobile-sidebar" class="mobile-sidebar-btn">☰</button>
+          <h3 style="margin: 0;">Triage Assistant</h3>
+        </div>
+        <div class="chat-box" id="chat-box">
+          <div class="message ai-message">
+            <div class="message-content">
+              Hello. I am the Asclepio Triage Assistant. Could you please
+              tell me your age, biological sex, and what brings you in today?
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area-wrapper" style="
+              display: flex;
+              flex-direction: column;
+              background: white;
+              border-top: 1px solid var(--border-light);
+            ">
+          <div id="file-preview-container" style="
+                display: none;
+                padding: 10px 16px;
+                border-bottom: 1px dashed var(--border-light);
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
+              ">
+            <div id="file-preview-icon" style="font-size: 1.2rem; flex-shrink: 0">
+              Doc
+            </div>
+            <div style="flex: 1; min-width: 0">
+              <p id="file-preview-name" style="
+                    font-size: 0.85rem;
+                    color: var(--text-dark);
+                    font-weight: 600;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    margin: 0;
+                  ">
+                report.pdf
+              </p>
+            </div>
+            <button id="btn-remove-file" style="
+                  background: none;
+                  border: none;
+                  color: #ef4444;
+                  font-size: 1.5rem;
+                  cursor: pointer;
+                  padding: 0 4px;
+                  line-height: 1;
+                  flex-shrink: 0;
+                ">
+              &times;
+            </button>
+          </div>
+
+
+          <div class="input-area" id="input-area" style="border-top: none;">
+            <button id="btn-mobile-toggle" class="mobile-toggle-btn">⋮</button>
+            <input type="file" id="file-upload" accept="image/jpeg, image/png, application/pdf" style="display: none" />
+
+            <div class="tool-dock">
+              <button id="btn-attach" class="tool-icon" title="Upload Document">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path
+                    d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48">
+                  </path>
+                </svg>
+                <span class="tool-label">Document</span>
+              </button>
+              <button id="btn-body-map" class="tool-icon" title="3D Body Map">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <circle cx="12" cy="4" r="2.5"></circle>
+                  <path d="M12 7.5v7"></path>
+                  <path d="M8 9.5l4 1.5 4-1.5"></path>
+                  <path d="M9 22l3-7.5 3 7.5"></path>
+                </svg>
+
+                <span class="tool-label">3D Map</span>
+              </button>
+              <button id="btn-camera" class="tool-icon" title="Scan Symptom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+
+                <span class="tool-label">Camera</span></button>
+              <button id="btn-mic" class="tool-icon mic-tool" title="Voice Input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+                <span class="tool-label">Microphone</span></button>
+
+            </div>
+
+            <textarea id="user-input" rows="1" placeholder="Type your message or upload a document..."
+              autocomplete="off"></textarea>
+
+            <button id="btn-send" class="btn send-btn">Send <span class="hide-on-mobile">➔</span></button>
+
+            <button id="btn-predict" class="btn" style="
+                  background: var(--brand-gradient);
+                  color: white;
+                  display: none; 
+                  height: 56px;
+                  padding: 0 24px;
+                  border-radius: 12px;
+                  font-weight: 600;
+                  border: none;
+                  cursor: pointer;
+                  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+                ">
+              <span class="hide-on-mobile">🩺</span>Predict
+            </button>
+          </div>
+
+      </main>
+    </div>
+  </div>
+  <section id="pathway" class="stream-section">
+    <!-- 🟢 ADD THIS ORB -->
+    <div class="orb orb-cyan" style="top: 30%; right: -5%; left: auto; opacity: 0.2"></div>
+    <div class="stream-header">
+      <h2>The Triage Protocol</h2>
+      <p>A seamless, 4-step journey from symptoms to clinical clarity.</p>
+    </div>
+
+    <div class="stream-container">
+      <div class="stream-laser">
+        <div class="stream-laser-glow"></div>
+      </div>
+
+      <div class="stream-steps-wrapper">
+        <div class="stream-step step-up">
+          <div class="stream-card">
+            <div class="stream-icon">💬</div>
+            <h3>1. Data Intake</h3>
+            <p>
+              Chat naturally or upload lab reports. The NLP engine instantly
+              extracts demographics and symptoms into secure memory.
+            </p>
+          </div>
+          <div class="stream-dot"></div>
+        </div>
+
+        <div class="stream-step step-down">
+          <div class="stream-dot"></div>
+          <div class="stream-card">
+            <div class="stream-icon">🧠</div>
+            <h3>2. Vector Mapping</h3>
+            <p>
+              Your layperson terms are translated into medical terminology and
+              mapped across an 800+ condition database.
+            </p>
+          </div>
+        </div>
+
+        <div class="stream-step step-up">
+          <div class="stream-card">
+            <div class="stream-icon">🩺</div>
+            <h3>3. Dual-Engine Triage</h3>
+            <p>
+              A mathematical probability matrix calculates the risks, while
+              our LLM Chief Medical Officer validates for absolute safety.
+            </p>
+          </div>
+          <div class="stream-dot"></div>
+        </div>
+
+        <div class="stream-step step-down">
+          <div class="stream-dot"></div>
+          <div class="stream-card">
+            <div class="stream-icon">📋</div>
+            <h3>4. Clinical Output</h3>
+            <p>
+              Receive a color-coded severity rating, download a pristine PDF
+              report, and route directly to the nearest ER via GPS.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="locate" class="locate-section">
+    <div class="orb orb-indigo" style="top: 40%; left: -5%; opacity: 0.2"></div>
+
+    <div class="section-header" style="margin-bottom: 30px">
+      <h2>Find Specialists Near You</h2>
+      <p>
+        Connect with top-rated medical professionals and emergency care in
+        your area.
+      </p>
+    </div>
+
+    <div class="locate-workspace">
+      <div class="locate-sidebar">
+        <div class="search-container">
+          <div class="search-bar-unified">
+            <input type="text" id="map-search-input" placeholder="Zip Code, City, or Specialty..." />
+
+            <button id="btn-my-location" class="location-ghost-btn" title="Use GPS Location">
+              📍 <span class="loc-text">Near Me</span>
+            </button>
+
+            <div class="search-divider"></div>
+
+            <button class="btn search-circle-btn" id="btn-search-map">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </div>
+
+
+        </div>
+
+        <div class="directory-panel">
+          <div class="facility-card clinic-card">
+            <div class="card-header">
+              <h3>Metro Health Medical Center</h3>
+              <span class="status-badge emergency">⏱️ 15m wait</span>
+            </div>
+            <p class="facility-type">🏥 General Hospital & Trauma Care</p>
+            <p class="facility-address">
+              📍 122 Medical Center Blvd, City Center
+            </p>
+            <div class="card-footer">
+              <span class="distance">🚗 1.2 miles away</span>
+              <button class="card-action-btn text-btn">Call ER</button>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="card-header">
+              <h3>CareFirst Urgent Care</h3>
+              <span class="status-badge open">🟢 Open 24/7</span>
+            </div>
+            <p class="facility-type">🩺 Urgent Care & Walk-in Clinic</p>
+            <p class="facility-address">📍 404 Health Ave, Suite 10</p>
+            <div class="card-footer">
+              <span class="distance">🚗 3.5 miles away</span>
+              <button class="card-action-btn">Directions</button>
+            </div>
+          </div>
+
+          <div class="facility-card">
+            <div class="card-header">
+              <h3>St. Jude Pediatric Clinic</h3>
+              <span class="status-badge open">🟢 Open Now</span>
+            </div>
+            <p class="facility-type">👶 Specialized Pediatric Care</p>
+            <p class="facility-address">📍 710 Childrens Lane</p>
+            <div class="card-footer">
+              <span class="distance">🚗 4.8 miles away</span>
+              <button class="card-action-btn">Directions</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-wrapper">
+        <div class="map-placeholder" id="map-container">
+          <p id="map-status-text">🗺️ Interactive Map Integration Loaded</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="quality-gate-modal" style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+      ">
+    <div style="
+          background: white;
+          padding: 30px;
+          border-radius: 16px;
+          max-width: 420px;
+          text-align: center;
+          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+          border: 1px solid #e2e8f0;
+        ">
+      <div style="font-size: 2.5rem; margin-bottom: 10px">⚠️</div>
+      <h3 style="margin-top: 0; color: #0f172a; font-size: 1.25rem">
+        Upload Guidelines
+      </h3>
+      <p style="
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+          ">
+        For safety and precision, please upload only
+        <strong>typed lab results, clinical summaries, or clear images of physical
+          symptoms</strong>.
+      </p>
+      <div style="
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+          ">
+        <p style="
+              color: #ef4444;
+              font-size: 0.85rem;
+              margin: 0;
+              font-weight: 600;
+            ">
+          Handwritten notes are strictly prohibited as they can lead to
+          dangerous AI misinterpretations.
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center">
+        <button id="btn-cancel-upload" style="
+              padding: 10px 16px;
+              border: 1px solid #cbd5e1;
+              background: white;
+              color: #475569;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+              flex: 1;
+            ">
+          Cancel
+        </button>
+        <button id="btn-accept-upload" style="
+              padding: 10px 16px;
+              background: #0ea5e9;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+              flex: 1;
+              box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2);
+            ">
+          I Understand
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="camera-modal" class="modal-overlay hidden" style="z-index: 10000">
+    <div style="
+          background: white;
+          padding: 25px;
+          border-radius: 20px;
+          max-width: 500px;
+          width: 90%;
+          text-align: center;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+        ">
+      <h3 style="
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--brand-dark);
+            font-size: 1.25rem;
+          ">
+        📸 Scan Symptom
+      </h3>
+
+      <div style="
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+          ">
+        <video id="camera-video" autoplay playsinline style="
+              width: 100%;
+              max-height: 50vh;
+              object-fit: cover;
+              display: block;
+            "></video>
+      </div>
+
+      <div style="
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+          ">
+        <button id="btn-close-camera" style="
+              padding: 12px 24px;
+              border: 1px solid #cbd5e1;
+              background: white;
+              color: #475569;
+              border-radius: 8px;
+              font-weight: bold;
+              cursor: pointer;
+              flex: 1;
+            ">
+          Cancel
+        </button>
+        <button id="btn-capture" style="
+              padding: 12px 24px;
+              background: #0ea5e9;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              font-weight: bold;
+              cursor: pointer;
+              flex: 1;
+              box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+            ">
+          Snap Photo
+        </button>
+      </div>
+
+      <canvas id="camera-canvas" style="display: none"></canvas>
+    </div>
+  </div>
+  <div id="bodymap-modal" class="modal-overlay hidden" style="z-index: 10000">
+    <div style="
+          background: white;
+          padding: 25px;
+          border-radius: 20px;
+          max-width: 600px;
+          width: 95%;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+          display: flex;
+          flex-direction: column;
+        ">
+      <div style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+          ">
+        <div>
+          <h3 style="margin: 0; color: var(--brand-dark); font-size: 1.25rem">
+            3D Symptom Mapper
+          </h3>
+          <p style="color: #64748b; font-size: 0.85rem; margin: 4px 0 0 0">
+            Rotate and click to select areas.
+          </p>
+        </div>
+
+        <div style="
+              background: #f1f5f9;
+              padding: 4px;
+              border-radius: 8px;
+              display: flex;
+              border: 1px solid #e2e8f0;
+            ">
+          <button id="btn-view-external" class="view-toggle active" style="
+                padding: 6px 12px;
+                border: none;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                font-weight: bold;
+                cursor: pointer;
+                background: white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+                color: var(--brand-dark);
+              ">
+            Skin
+          </button>
+          <button id="btn-view-internal" class="view-toggle" style="
+                padding: 6px 12px;
+                border: none;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                font-weight: bold;
+                cursor: pointer;
+                background: transparent;
+                color: #64748b;
+              ">
+            Organs
+          </button>
+        </div>
+      </div>
+
+      <div id="three-canvas-container" style="
+            width: 100%;
+            height: 500px;
+            background: #0f172a;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+          ">
+        <div id="hover-label" style="
+              position: absolute;
+              top: 15px;
+              left: 15px;
+              background: rgba(255, 255, 255, 0.9);
+              padding: 6px 12px;
+              border-radius: 6px;
+              font-size: 0.85rem;
+              font-weight: bold;
+              color: var(--brand-blue);
+              display: none;
+              pointer-events: none;
+              border: 1px solid #bae6fd;
+              z-index: 10;
+            "></div>
+      </div>
+
+      <div id="selected-symptoms-container" style="
+            min-height: 40px;
+            margin: 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+          ">
+        <span style="font-size: 0.85rem; color: #94a3b8; font-style: italic">No areas selected...</span>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: auto">
+        <button id="btn-close-bodymap" style="
+              padding: 12px 24px;
+              border: 1px solid #cbd5e1;
+              background: white;
+              color: #475569;
+              border-radius: 8px;
+              font-weight: bold;
+              cursor: pointer;
+              flex: 1;
+            ">
+          Cancel
+        </button>
+        <button id="btn-confirm-symptoms" style="
+              padding: 12px 24px;
+              background: #0ea5e9;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              font-weight: bold;
+              cursor: pointer;
+              flex: 2;
+              box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+            ">
+          Confirm Selections
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- 🟢 BALANCED PROFESSIONAL FOOTER 🟢 -->
+  <!-- 🟢 REORDERED PROFESSIONAL FOOTER 🟢 -->
+  <footer id="contact" class="simple-footer">
+    <div class="footer-container">
+
+      <!-- 1. Disclaimer First -->
+      <div class="footer-disclaimer">
+        <p><strong>Medical Emergency?</strong> This is an AI demonstration project. Please dial your local emergency
+          services immediately for any medical crisis.</p>
+      </div>
+
+      <!-- 2. Small Divider Line -->
+      <div class="footer-divider"></div>
+
+      <!-- 3. Links & Credits Last -->
+      <div class="footer-main-row">
+        <div class="footer-brand">
+          <p>&copy; 2026 Aarav Gogia | AI Medical Triage</p>
+        </div>
+        <div class="footer-links">
+          <a href="mailto:aaravgogia10d@gmail.com">aaravgogia10d@gmail.com</a>
+          <a href="https://github.com/aaravgogia" target="_blank">GitHub</a>
+          <a href="https://www.linkedin.com/in/aarav-gogia/" target="_blank">LinkedIn</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+
+
+
+
+  <script src="script.js"></script>
+</body>
+
+</html>
