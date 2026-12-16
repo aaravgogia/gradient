@@ -12,9 +12,9 @@
 
 ### 🌐 Live Application
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Experience_Asclepio-0ea5e9?style=for-the-badge&logo=vercel)](https://asclepio-ai.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Experience_Gradient-0ea5e9?style=for-the-badge&logo=vercel)](https://gradient-frontend.vercel.app/)
 
-**Access the platform here:** [https://asclepio-ai.vercel.app/](https://asclepio-ai.vercel.app/)
+**Access the platform here:** [https://gradient-frontend.vercel.app/](https://gradient-frontend.vercel.app/)
 
 ---
 
