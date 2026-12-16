@@ -1,4 +1,4 @@
-# 🩺 Asclepio | Autonomous AI Medical Triage System
+# 🩺 Gradient | Autonomous AI Medical Triage System
 
 <div align="center">
   <!-- 📸 INSERT HERO SCREENSHOT HERE: A wide, high-res shot of the desktop dashboard showing the 3D body mapper or the Glassmorphism UI -->
